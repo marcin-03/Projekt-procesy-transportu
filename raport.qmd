@@ -1,0 +1,23 @@
+---
+title: "Dyfuzja i wychwyt 18F-FDG"
+format:
+  html: default
+  pdf: default
+jupyter: python3
+---
+
+## Wstęp
+
+Wstęp teoretyczny projektu - równania, metody numeryczne, o co chodzi.
+
+## Implementacja
+
+Opis kodu.
+
+## Wyniki
+
+Wykresy, wyniki symulacji.
+
+## Walidacja
+
+Porównanie z danymi z literatury.
