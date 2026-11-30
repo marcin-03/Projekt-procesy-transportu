@@ -1,1 +1,122 @@
+---
+pagetitle: "Dyfuzja i wychwyt 18F-FDG"
+format:
+  revealjs:
+    theme: simple
+    embed-resources: true
+    slide-number: false
+    width: 1280
+    height: 720
+    margin: 0.02
+    center: false
+jupyter: python3
+---
 
+```{=html}
+<style>
+.reveal { font-size: 24px; }
+.reveal .slides section { text-align: left; }
+.bar { background:#4b0f9e; color:#fff; padding:6px 12px; margin:0 0 6px 0;
+       font-size:1.05em; text-align:center; }
+.bar-title { background:#4b0f9e; color:#fff; padding:10px 14px; margin:0 0 6px 0;
+             font-size:1.5em; text-align:center; }
+.bar-title b { font-weight:700; }
+.goal { color:#222; margin:2px 4px 8px 4px; font-size:0.95em; line-height:1.25; }
+.goal b { color:#4b0f9e; }
+.reveal p, .reveal ul, .reveal li { margin:3px 0; line-height:1.22; }
+.reveal ul { margin-left:1.1em; }
+.reveal .katex-display { margin:3px 0 !important; }
+.src { border:3px solid #4b0f9e; padding:6px 10px; margin-top:6px; font-size:0.85em; }
+.src b.t { color:#4b0f9e; font-size:1.1em; }
+.hl { background:#cfc8f2; padding:2px 6px; }
+</style>
+```
+
+::: {.bar-title}
+**Dyfuzja i wychwyt $^{18}$F-FDG:** model numeryczny hodowli komórek nowotworowych
+:::
+
+::: {.goal}
+**Cel projektu:** Odtworzenie wychwytu $^{18}$F-FDG przez komórki MDA-MB-231
+z uwzględnieniem dyfuzji w pożywce, sprawdzenie, kiedy wystarcza klasyczny model dwukomorowy,
+oraz test stabilności, zbieżności i poprawności schematów numerycznych.
+:::
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {.bar}
+Podstawy teoretyczne
+:::
+
+**Układ:** warstwa komórek (grubość $h$) na dnie naczynia, nad nią pożywka
+(wysokość $H$) z FDG. FDG dyfunduje do dna ($D$), wchodzi do komórek ($K_1$),
+może wyjść ($K_2$) i zostaje ufosforylowany ($K_3$) do FDG-6-P, który
+w komórkach nowotworowych jest zatrzymany ($K_4=0$).
+
+Po korekcji na rozpad $^{18}$F ($\varphi=\widetilde\varphi\,e^{\lambda t}$)
+dyfuzja w pożywce, $z\in[0,H]$:
+
+$$\frac{\partial\varphi}{\partial t}=D\frac{\partial^2\varphi}{\partial z^2},
+\qquad \varphi(0,z)=\varphi_0,
+\qquad \left.\frac{\partial\varphi}{\partial z}\right|_{z=H}=0$$
+
+Warunek na granicy pożywka–komórki (strumień do komórek):
+
+$$D\left.\frac{\partial\varphi}{\partial z}\right|_{z=0}=hK_1\,\varphi(t,0)-hK_2\,C_1(t)$$
+
+Komórki ($C_1$ – FDG, $C_2$ – FDG-6-P), $C_1(0)=C_2(0)=0$:
+
+$$\frac{dC_1}{dt}=K_1\varphi(t,0)-(K_2+K_3)\,C_1+K_4C_2,\qquad
+\frac{dC_2}{dt}=K_3C_1-K_4C_2$$
+
+Mierzona wielkość: $(C_1+C_2)/\varphi_0$. Parametry bezwymiarowe
+$\widehat H=\dfrac{H}{hK_1T}$, $\widehat D=\dfrac{D}{h^2K_1^2T}$ mówią,
+czy ogranicza wychwyt ilość FDG w pożywce, czy dyfuzja.
+:::
+
+::: {.column width="42%"}
+::: {.bar}
+Metoda obliczeniowa
+:::
+
+**Siatka:** $z_i=i\,\Delta z$, $t^n=n\,\Delta t$, $r=\dfrac{D\Delta t}{\Delta z^2}$
+
+**Dyfuzja** – schemat niejawny (backward Euler), różnice centralne:
+
+$$\varphi_i^{n+1}-\varphi_i^{n}=r\left(\varphi_{i+1}^{n+1}-2\varphi_i^{n+1}+\varphi_{i-1}^{n+1}\right)$$
+
+układ trójdiagonalny w każdym kroku; warunki brzegowe z równań wyżej.
+
+**Komórki** – $C_1,C_2$ w kolejnym kroku metodą Eulera lub RK4.
+
+**Testy modelu:**
+
+- stabilność: schemat jawny wymaga $r\le\tfrac12$, niejawny jest stabilny bezwarunkowo
+- zbieżność: rząd metody przy zagęszczaniu $\Delta z,\Delta t$
+- poprawność: porównanie z modelem dwukomorowym (rozwiązanie analityczne)
+  i z pomiarami z publikacji
+
+**Rozszerzenie:** niepewność parametrów $K_1,K_2,K_3$ metodą Monte Carlo.
+Jednostki: `pint`, stałe w jednym module.
+:::
+
+::::
+
+::: {.src}
+<b class="t">Dane i źródła wykorzystywane w projekcie</b><br>
+X. Zhong, H. Nguyen, E. Takematsu, G. Pratx, *A diffusion-aware compartment model of the cellular uptake of $^{18}$F-FDG*,
+Phys. Rev. E **111**, 044409 (2025): parametry dla MDA-MB-231
+($h=11{,}55\ \mu$m, $H=2$ mm, $D=6\cdot10^{-10}$ m²/s, $K_1=0{,}605$, $K_2=0{,}0056$, $K_3=0{,}0043$ min$^{-1}$)
+oraz pomiary radioaktywności komórek (4 h, co ok. 40 min).
+:::
+
+::: notes
+1. Pytanie: klasyczny model dwukomorowy zakłada stałe, jednorodne stężenie FDG w pożywce.
+   W rzeczywistości FDG jest zużywane na dnie, więc dyfuzja ogranicza wychwyt.
+2. Teoria: równanie dyfuzji w pożywce, na dnie warunek strumienia sprzężony z dwoma ODE
+   dla komórek (FDG i FDG-6-P).
+3. Dane: parametry z artykułu i pomiary radioaktywności. Do ustalenia, skąd wziąć
+   liczby z rys. 7.
+4. Metody: schemat niejawny dla dyfuzji, Euler/RK4 dla komórek, testy stabilności
+   i zbieżności, Monte Carlo na niepewności K1, K2, K3.
