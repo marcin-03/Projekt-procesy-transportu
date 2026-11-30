@@ -2,7 +2,7 @@
 pagetitle: "Dyfuzja i wychwyt 18F-FDG"
 format:
   revealjs:
-    theme: simple
+    theme: solarized
     embed-resources: true
     slide-number: false
     width: 1280
@@ -16,19 +16,19 @@ jupyter: python3
 <style>
 .reveal { font-size: 24px; }
 .reveal .slides section { text-align: left; }
-.bar { background:#4b0f9e; color:#fff; padding:6px 12px; margin:0 0 6px 0;
+.bar { background:#e8710a; color:#fff; padding:6px 12px; margin:0 0 6px 0;
        font-size:1.05em; text-align:center; }
-.bar-title { background:#4b0f9e; color:#fff; padding:10px 14px; margin:0 0 6px 0;
-             font-size:1.5em; text-align:center; }
+.bar-title { background:#fff3e6; color:#b45309; border:3px solid #e8710a; border-radius:14px;
+             padding:10px 18px; margin:0 0 8px 0; font-size:1.5em; text-align:center; }
 .bar-title b { font-weight:700; }
 .goal { color:#222; margin:2px 4px 8px 4px; font-size:0.95em; line-height:1.25; }
-.goal b { color:#4b0f9e; }
+.goal b { color:#e8710a; }
 .reveal p, .reveal ul, .reveal li { margin:3px 0; line-height:1.22; }
 .reveal ul { margin-left:1.1em; }
 .reveal .katex-display { margin:3px 0 !important; }
-.src { border:3px solid #4b0f9e; padding:6px 10px; margin-top:6px; font-size:0.85em; }
-.src b.t { color:#4b0f9e; font-size:1.1em; }
-.hl { background:#cfc8f2; padding:2px 6px; }
+.src { border:3px solid #e8710a; padding:6px 10px; margin-top:6px; font-size:0.85em; }
+.src b.t { color:#e8710a; font-size:1.1em; }
+.hl { background:#fde3c8; padding:2px 6px; }
 </style>
 ```
 
@@ -86,7 +86,7 @@ Metoda obliczeniowa
 
 $$\varphi_i^{n+1}-\varphi_i^{n}=r\left(\varphi_{i+1}^{n+1}-2\varphi_i^{n+1}+\varphi_{i-1}^{n+1}\right)$$
 
-układ trójdiagonalny w każdym kroku; warunki brzegowe z równań wyżej.
+warunki brzegowe jak w równaniach po lewej.
 
 **Komórki** – $C_1,C_2$ w kolejnym kroku metodą Eulera lub RK4.
 
@@ -112,6 +112,8 @@ oraz pomiary radioaktywności komórek (4 h, co ok. 40 min).
 :::
 
 ::: notes
+Co powiedzieć (ok. 3 min):
+
 1. Pytanie: klasyczny model dwukomorowy zakłada stałe, jednorodne stężenie FDG w pożywce.
    W rzeczywistości FDG jest zużywane na dnie, więc dyfuzja ogranicza wychwyt.
 2. Teoria: równanie dyfuzji w pożywce, na dnie warunek strumienia sprzężony z dwoma ODE
@@ -120,3 +122,4 @@ oraz pomiary radioaktywności komórek (4 h, co ok. 40 min).
    liczby z rys. 7.
 4. Metody: schemat niejawny dla dyfuzji, Euler/RK4 dla komórek, testy stabilności
    i zbieżności, Monte Carlo na niepewności K1, K2, K3.
+:::
