@@ -41,8 +41,9 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Render report (html + pdf)
-        run: quarto render raport.qmd --to html,pdf --execute --output-dir "$OUTPUT_DIR"
+        run: quarto render raport.ipynb --to html,pdf --execute --output-dir "$OUTPUT_DIR"
 
+      # Usuń ten krok, jeśli nie masz slajd.qmd w repo
       - name: Render slide
         run: quarto render slajd.qmd --execute --output-dir "$OUTPUT_DIR"
 
